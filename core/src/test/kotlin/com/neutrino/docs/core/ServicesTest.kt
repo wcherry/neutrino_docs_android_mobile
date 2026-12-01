@@ -1,5 +1,6 @@
 package com.neutrino.docs.core
 
+import com.neutrino.shared.core.crypto.SecretStream
 import com.neutrino.docs.core.api.DocsApi
 import com.neutrino.docs.core.document.DocumentBody
 import com.neutrino.docs.core.model.DocItem
@@ -251,6 +252,7 @@ class ServicesTest {
         val saved = content.saveContent(body, item, dek, item.contentVersion)
         assertTrue(DocxCodec.isDocument(saved.encoded))
         assertFalse(String(fake.files[item.id]!!.blob, Charsets.ISO_8859_1).contains("quarterly"))
+        assertTrue("saves are NEB1 (#350)", SecretStream.hasNeb1Magic(fake.files[item.id]!!.blob))
         val (loaded, _) = content.loadContent(item)
         assertEquals(body.doc, loaded.doc)
         // The web's page setup and theme ride through a phone's save.
