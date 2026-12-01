@@ -9,6 +9,7 @@ import com.neutrino.docs.core.model.DocItem
 import com.neutrino.shared.core.api.DriveDate
 import com.neutrino.shared.core.api.FileDto
 import com.neutrino.shared.core.crypto.FileCrypto
+import com.neutrino.shared.core.crypto.SecretStream
 import com.neutrino.shared.core.keys.DeviceKeyCheck
 import com.neutrino.shared.core.keys.KeyException
 import com.neutrino.shared.core.keys.Keyring
@@ -80,7 +81,7 @@ class DocContentService(
         val (entry, version) = keyCheck.sealingVersion()
         val dek = FileCrypto.generateDek()
         val content = withContext(Dispatchers.Default) {
-            FileCrypto.encryptFile(DocumentCodec.encode(DocumentBody.empty, DocxCodec.strippingExtension(name)), dek)
+            SecretStream.encryptNeb1(DocumentCodec.encode(DocumentBody.empty, DocxCodec.strippingExtension(name)), dek)
         }
         val created = api.create(
             ciphertext = content, fileName = name, mimeType = DocItem.DOCUMENT_MIME, folderId = parentId,
@@ -123,7 +124,7 @@ class DocContentService(
     override suspend fun saveContent(body: DocumentBody, item: DocItem, dek: ByteArray, expectedContentVersion: Long?): SaveResult {
         val images = imageBytes(body)
         val encoded = withContext(Dispatchers.Default) { DocumentCodec.encode(body, item.displayName, images) }
-        val ciphertext = withContext(Dispatchers.Default) { FileCrypto.encryptFile(encoded, dek) }
+        val ciphertext = withContext(Dispatchers.Default) { SecretStream.encryptNeb1(encoded, dek) }
         val updated = api.autosave(item.id, item.name, item.mimeType ?: DocItem.DOCUMENT_MIME, ciphertext, expectedContentVersion)
         return SaveResult(DriveDate.parse(updated.updatedAt) ?: Instant.now(), updated.contentVersion, encoded)
     }
@@ -184,7 +185,7 @@ class DocContentService(
         val folderId = attachmentsFolderId()
         val (entry, version) = keyCheck.sealingVersion()
         val dek = FileCrypto.generateDek()
-        val ciphertext = withContext(Dispatchers.Default) { FileCrypto.encryptFile(data, dek) }
+        val ciphertext = withContext(Dispatchers.Default) { SecretStream.encryptNeb1(data, dek) }
         val preview = withContext(Dispatchers.Default) { thumbnail(data) }
         val created = api.create(
             ciphertext = ciphertext, fileName = name, mimeType = mimeType, folderId = folderId,
@@ -199,7 +200,7 @@ class DocContentService(
 
     // ── Crypto ──────────────────────────────────────────────────────────────────────────────────
 
-    fun encrypt(bytes: ByteArray, dek: ByteArray): ByteArray = FileCrypto.encryptFile(bytes, dek)
+    fun encrypt(bytes: ByteArray, dek: ByteArray): ByteArray = SecretStream.encryptNeb1(bytes, dek)
 
     fun decrypt(data: ByteArray, dek: ByteArray): ByteArray = try {
         FileCrypto.decryptFile(data, dek)
