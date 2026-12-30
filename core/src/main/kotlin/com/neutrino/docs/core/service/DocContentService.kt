@@ -88,6 +88,9 @@ class DocContentService(
             encryptedMetadata = FileCrypto.encryptMetadata(name, DocItem.DOCUMENT_MIME, dek),
             sealedFileKey = FileCrypto.sealDek(dek, entry.publicKey), keyVersion = version,
         )
+        // Everyone else the folder says must open its files: a folder link, a personal access token's
+        // agent, the owner of a shared folder (neutrino#363). Best effort; it never fails the create.
+        api.sealToFolderRecipients(created.id, dek, parentId)
         log.fine("createDocument: ${created.id}")
         return item(created) to dek
     }
@@ -194,6 +197,9 @@ class DocContentService(
             thumbnailBase64 = preview,
             onProgress = onProgress?.let { report -> { sent: Long, total: Long -> if (total > 0) report(sent.toDouble() / total) } },
         )
+        // Everyone else the folder says must open its files: a folder link, a personal access token's
+        // agent, the owner of a shared folder (neutrino#363). Best effort; it never fails the upload.
+        api.sealToFolderRecipients(created.id, dek, folderId)
         imageCache[DriveImageReference.source(created.id)] = data
         return created.id
     }
