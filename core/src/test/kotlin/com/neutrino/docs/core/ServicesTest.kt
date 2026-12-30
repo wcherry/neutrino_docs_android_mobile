@@ -147,6 +147,8 @@ class ServicesTest {
     private val savedVersions = HashMap<String, MutableList<Pair<String, ByteArray>>>()
     private val trashed = HashSet<String>()
 
+    private lateinit var store: InMemoryKeyringStore
+
     @Before
     fun setUp() = runBlocking {
         fake = FakeServer()
@@ -154,7 +156,7 @@ class ServicesTest {
         fake.extraRoutes = { r, _ -> route(r) }
         api = fake.client(config = NeutrinoApps.docs) { http, auth -> DocsApi(http, auth) }
         api.auth.login(fake.email, fake.password)
-        val keys = InMemoryKeyringStore()
+        val keys = InMemoryKeyringStore().also { store = it }
         val check = DeviceKeyCheck(api, keys)
         KeyManager(api, keys, check).provision()
         content = DocContentService(api, { keys.load(fake.userId) }, check)
@@ -237,6 +239,30 @@ class ServicesTest {
     }
 
     private val body = DocumentBody(doc(h(1, "Plan"), p(t("Secret quarterly numbers"))), com.neutrino.shared.core.ooxml.docObject("docTheme" to docString("serif")))
+
+    @Test
+    fun aNewFilesKeyReachesEveryoneTheFolderNames() = runBlocking {
+        val agent = com.neutrino.shared.core.crypto.Sodium.boxKeyPair()
+        fake.keyRecipients["reports"] = listOf(Triple("pat:t1", "agent", com.neutrino.shared.core.crypto.B64.encode(agent.publicKey)))
+        val item = drive.createDocument("Plan", "reports")
+        // The agent's copy opens the file itself.
+        val copy = fake.keyRefs[item.id]!!["pat:t1"]!!
+        val dek = com.neutrino.shared.core.crypto.FileCrypto.openSealedDek(copy.first, agent.secretKey)!!
+        assertTrue(content.decrypt(fake.files[item.id]!!.blob, dek).isNotEmpty())
+
+        // So does a picture's, which is a file of its own in the Attachments folder.
+        content.uploadAttachment(byteArrayOf(1), "first.png", "image/png")
+        val attachments = fake.folders.entries.first { it.value.first == "Attachments" }.key
+        fake.keyRecipients[attachments] = listOf(Triple("pat:t1", "agent", com.neutrino.shared.core.crypto.B64.encode(agent.publicKey)))
+        // A new client: the folder's recipients are remembered for a minute.
+        api = fake.client(config = NeutrinoApps.docs) { http, auth -> DocsApi(http, auth) }
+        api.auth.login(fake.email, fake.password)
+        val picture = byteArrayOf(4, 2)
+        val fresh = DocContentService(api, { store.load(fake.userId) }, DeviceKeyCheck(api, store))
+        val pictureId = fresh.uploadAttachment(picture, "cat.png", "image/png")
+        val pictureDek = com.neutrino.shared.core.crypto.FileCrypto.openSealedDek(fake.keyRefs[pictureId]!!["pat:t1"]!!.first, agent.secretKey)!!
+        assertTrue(content.decrypt(fake.files[pictureId]!!.blob, pictureDek).contentEquals(picture))
+    }
 
     @Test
     fun aDocumentIsCreatedAsARealDocxSavedAndReadBack() = runBlocking {
