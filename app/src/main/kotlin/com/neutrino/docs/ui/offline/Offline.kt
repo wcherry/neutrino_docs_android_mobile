@@ -42,6 +42,7 @@ import com.neutrino.docs.ui.PageBar
 import com.neutrino.docs.ui.formatBytes
 import com.neutrino.docs.ui.formatDateTime
 import com.neutrino.shared.android.ui.ConfirmDialog
+import com.neutrino.shared.android.ui.linesUnlessLarge
 import kotlinx.coroutines.launch
 
 /**
@@ -118,7 +119,7 @@ fun OfflineScreen() {
                 docs.forEach { doc ->
                     FormRow(onClick = { graph.router.push(Route.Editor(doc.asDocItem)) }) {
                         Column(Modifier.weight(1f)) {
-                            Text(doc.displayName, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(doc.displayName, maxLines = linesUnlessLarge(), overflow = TextOverflow.Ellipsis)
                             val parts = listOfNotNull(doc.cacheReason.title, formatBytes(doc.sizeBytes), if (doc.pendingEdit != null) "Unsynced" else null)
                             Text(parts.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
                                 color = if (doc.pendingEdit != null) DocsStyle.warning else MaterialTheme.colorScheme.onSurfaceVariant)

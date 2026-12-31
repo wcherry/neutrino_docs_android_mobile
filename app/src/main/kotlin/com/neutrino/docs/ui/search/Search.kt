@@ -58,6 +58,7 @@ import com.neutrino.docs.ui.PageBar
 import com.neutrino.docs.ui.SwitchRow
 import com.neutrino.docs.ui.relativeTime
 import com.neutrino.shared.android.ui.TextInputDialog
+import com.neutrino.shared.android.ui.linesUnlessLarge
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 
@@ -156,7 +157,7 @@ private fun open(graph: com.neutrino.docs.AppGraph, result: SearchResult) {
 private fun ResultRow(result: SearchResult, onClick: () -> Unit) {
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(result.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(result.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = linesUnlessLarge(), overflow = TextOverflow.Ellipsis)
             if (result.isShared) Icon(Icons.Filled.People, "Shared with you", Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (result.preview.isNotEmpty()) Text(result.preview, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)

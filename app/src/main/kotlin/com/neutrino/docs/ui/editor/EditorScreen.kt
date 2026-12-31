@@ -52,10 +52,6 @@ import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
-import com.neutrino.shared.android.print.PrintController
-import com.neutrino.shared.android.print.PrintMenuItem
-import com.neutrino.shared.android.print.PrintStatus
-import com.neutrino.shared.android.print.rememberPrintController
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -78,9 +74,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -103,7 +99,12 @@ import com.neutrino.docs.graph
 import com.neutrino.docs.ui.DocsStyle
 import com.neutrino.docs.ui.PageBar
 import com.neutrino.docs.ui.Unavailable
+import com.neutrino.shared.android.print.PrintController
+import com.neutrino.shared.android.print.PrintMenuItem
+import com.neutrino.shared.android.print.PrintStatus
+import com.neutrino.shared.android.print.rememberPrintController
 import com.neutrino.shared.android.ui.TextInputDialog
+import com.neutrino.shared.android.ui.linesUnlessLarge
 import com.neutrino.shared.core.ooxml.DocNode
 import com.neutrino.shared.core.ooxml.DocValue
 import kotlinx.coroutines.delay
@@ -613,7 +614,7 @@ private fun DocumentMenu(
 @Composable
 private fun StatusBar(state: SaveState, online: Boolean, stats: String, modifier: Modifier) {
     Row(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(state.message, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        Text(state.message, style = MaterialTheme.typography.bodySmall, maxLines = linesUnlessLarge(), overflow = TextOverflow.Ellipsis,
             color = if (state is SaveState.Failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
         if (!online) {
             Icon(Icons.Filled.WifiOff, "Offline", Modifier.size(14.dp), tint = DocsStyle.warning)
