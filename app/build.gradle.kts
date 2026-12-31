@@ -25,7 +25,6 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Unsigned until a release key exists; see agent_docs/android-port.md.
         }
     }
 
@@ -78,3 +77,6 @@ dependencies {
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.kotlinx.coroutines.test)
 }
+
+// The release key, when this computer has it (neutrino_shared_android/agent_docs/releasing-android.md).
+apply(from = "../../neutrino_shared_android/gradle/release-signing.gradle")

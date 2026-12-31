@@ -50,7 +50,7 @@ Mapped to Android equivalents:
 | `UITextView` + `NSAttributedString` | `EditText` + `AttributedText` model + `PresentationSpan`s |
 | `NSTextAttachment` pictures | `PictureSpan` (`ReplacementSpan`) |
 | Rounded system font | Default sans — Android ships no rounded face |
-| Universal links, `neutrinodocs://` | App Links (`/open/doc/<id>`, see `deploy/assetlinks.json`) and the same custom scheme |
+| Universal links, `neutrinodocs://` | App Links (`/open/doc/<id>`, see `static/assetlinks.json` in `wcherry/neutrino`) and the same custom scheme |
 | `BGAppRefreshTask` | WorkManager |
 
 **Not ported:** justified alignment is kept in the document but drawn left (Android's
@@ -90,11 +90,12 @@ iOS has none either.
   history and preview, inserting a photo (uploaded encrypted, drawn inline, survives reopen),
   search, Offline and Settings screens.
 
+**Release build:** the minified app, on the emulator against a local server, registered, made its key, then wrote a document and reopened it.
+
 **Not verified:** a physical device; the hosted server; typing with a real on-screen keyboard (the
 emulator runs fed key events — the composing-word reduction is reasoned, not observed); opening a
 document written by the web or iOS through the app UI (the codec cross-check covers the format);
-scanning the key QR code with the camera; app links (need `assetlinks.json` served); app lock with biometrics; release (R8)
-build at run time.
+scanning the key QR code with the camera; app links (need `assetlinks.json` served); app lock with biometrics.
 
 ## 5. Next session checklist
 
@@ -102,8 +103,8 @@ build at run time.
 2. Physical device with Gboard: type `# `, `- `, `1. `, Return in a list, `(` — the typing rules
    under a composing keyboard.
 3. Open a document written on the web and one written on iOS; edit; reopen on both.
-4. Serve `deploy/assetlinks.json` with the release certificate; check `/open/doc/<id>` opens here.
-5. `./gradlew :app:assembleRelease` with a signing config; run it (R8 + kotlinx serialization).
+4. Fill in the release certificate in `static/assetlinks.json` in `wcherry/neutrino` and deploy it; check `/open/doc/<id>` opens here.
+5. Make the release key and put a build on a test track: `neutrino_shared_android/agent_docs/releasing-android.md`.
 6. Port the search-text fix (§3) to iOS `DocumentSearchContent.text(of:)`.
 
 ## 6. Found while porting (not fixed here)
