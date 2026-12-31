@@ -40,7 +40,7 @@ The live test registers a fresh account each run — point it at a throwaway dat
 - **App config and brand** are `NeutrinoApps.docs` (shared) and `DocsBrand`
   (`app/.../ui/Components.kt`). The prefs/secrets prefix is `ndoc`. Never change or reuse it.
 - **App links** (`https://www.getneutrino.app/open/doc/<id>`) verify only once
-  `deploy/assetlinks.json`, with the release certificate's SHA-256, is served by the site.
+  `static/assetlinks.json` in `wcherry/neutrino` has the release certificate's SHA-256.
 
 From the emulator, a server on your computer is `http://10.0.2.2:8080`. See
 `agent_docs/android-port.md` for decisions, what is verified, and what is left.
