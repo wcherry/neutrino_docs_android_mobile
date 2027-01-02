@@ -8,7 +8,9 @@ import com.neutrino.docs.core.model.DocFileInfo
 import com.neutrino.docs.core.model.DocItem
 import com.neutrino.shared.core.api.DriveDate
 import com.neutrino.shared.core.api.FileDto
+import com.neutrino.shared.core.crypto.B64
 import com.neutrino.shared.core.crypto.FileCrypto
+import com.neutrino.shared.core.crypto.SealedThumbnail
 import com.neutrino.shared.core.crypto.SecretStream
 import com.neutrino.shared.core.keys.DeviceKeyCheck
 import com.neutrino.shared.core.keys.KeyException
@@ -189,7 +191,10 @@ class DocContentService(
         val (entry, version) = keyCheck.sealingVersion()
         val dek = FileCrypto.generateDek()
         val ciphertext = withContext(Dispatchers.Default) { SecretStream.encryptNeb1(data, dek) }
-        val preview = withContext(Dispatchers.Default) { thumbnail(data) }
+        // Sealed with the picture's own key (neutrino#383).
+        val preview = withContext(Dispatchers.Default) {
+            thumbnail(data)?.let(B64::decode)?.let { B64.encode(SealedThumbnail.seal(it, dek)) }
+        }
         val created = api.create(
             ciphertext = ciphertext, fileName = name, mimeType = mimeType, folderId = folderId,
             encryptedMetadata = FileCrypto.encryptMetadata(name, mimeType, dek),
